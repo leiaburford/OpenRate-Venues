@@ -149,8 +149,21 @@ export async function completeStripeSession(stripeSessionId: string): Promise<vo
   if (!stripeConfigured()) throw new Error("Stripe is not configured.");
   const stripe = stripeClient();
   const session = await stripe.checkout.sessions.retrieve(stripeSessionId);
-  if (session.status !== "complete" && session.payment_status !== "paid") {
-    throw new Error("Stripe checkout is not complete.");
+  if (session.status !== "complete" || session.payment_status !== "paid") {
+    throw new Error("Stripe checkout is not paid.");
+  }
+  const local = await getCheckoutSession(stripeSessionId);
+  if (!local || local.mode !== "stripe") throw new Error("Checkout session not found.");
+  const venueSlug = session.metadata?.venueSlug?.trim() ?? "";
+  const tier = session.metadata?.tier?.trim() ?? "";
+  const localSessionId = session.metadata?.localSessionId?.trim() ?? "";
+  if (
+    venueSlug !== local.venue_slug ||
+    tier !== local.tier ||
+    localSessionId !== local.id ||
+    !(tier in TIERS)
+  ) {
+    throw new Error("Stripe checkout does not match the saved upgrade.");
   }
   await completeCheckout(stripeSessionId);
 }

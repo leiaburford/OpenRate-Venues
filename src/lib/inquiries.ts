@@ -60,15 +60,6 @@ export async function createInquiry(input: {
   if (Number(recent[0]?.count ?? 0) >= 4) {
     throw new Error("Too many inquiries from this email. Please try again later.");
   }
-  const venueRecent = await sql<{ count: string }>(
-    `select count(*)::text as count from inquiries
-     where venue_slug = $1 and created_at > now() - interval '1 hour'`,
-    [venue.slug],
-  );
-  if (Number(venueRecent[0]?.count ?? 0) >= 20) {
-    throw new Error("This listing has too many recent inquiries. Please try again later.");
-  }
-
   const id = randomUUID();
   await sql(
     `insert into inquiries (

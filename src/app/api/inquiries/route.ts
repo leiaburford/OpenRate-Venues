@@ -24,6 +24,9 @@ export async function POST(request: Request) {
     if (!venueSlug || !name || !email || !email.includes("@")) {
       return Response.json({ error: "Name, email, and venue are required." }, { status: 400 });
     }
+    if (await tooManyRequests(`inquiry:${clientKey(request)}:${venueSlug}`, 4, 60 * 60)) {
+      return Response.json({ error: "Too many inquiries for this listing. Please try again later." }, { status: 429 });
+    }
     const inquiry = await createInquiry({
       venueSlug,
       name,

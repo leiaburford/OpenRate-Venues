@@ -1,9 +1,27 @@
 import { sql } from "./db";
 import { ensureReady } from "./ensure";
 
+const IP_PATTERN = /^(?:\d{1,3}\.){3}\d{1,3}$|^[0-9a-f:]+$/i;
+
+function published(): boolean {
+  return (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
+}
+
+function validIp(value: string | undefined): string | null {
+  const ip = value?.trim() ?? "";
+  if (!ip || ip.length > 64 || !IP_PATTERN.test(ip)) return null;
+  return ip;
+}
+
 export function clientKey(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
+  // Only the published host sits behind a proxy that appends the real client address.
+  // The left-most X-Forwarded-For value and X-Real-IP can be set by the visitor, so ignore them.
+  if (!published()) return "local";
+  const hops = (request.headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((part) => validIp(part))
+    .filter((part): part is string => Boolean(part));
+  return hops.at(-1) ?? "unknown";
 }
 
 export async function tooManyRequests(key: string, limit: number, windowSeconds: number): Promise<boolean> {
