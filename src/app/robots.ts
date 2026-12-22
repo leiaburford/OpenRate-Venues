@@ -1,6 +1,9 @@
-export default function robots() {
+import { siteUrl } from "@/lib/site";
+
+export default async function robots() {
+  const base = await siteUrl();
   return {
     rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] },
-    sitemap: "https://openratevenues.com/sitemap.xml",
+    sitemap: `${base}/sitemap.xml`,
   };
 }

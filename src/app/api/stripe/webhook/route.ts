@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { completeStripeSession } from "@/lib/checkout";
+import { completeStripeSession, syncSubscriptionStatus } from "@/lib/checkout";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,15 @@ export async function POST(request: Request) {
     if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
       await completeStripeSession(session.id);
+    }
+    if (event.type === "customer.subscription.deleted") {
+      await syncSubscriptionStatus(event.data.object as Stripe.Subscription, true);
+    }
+    if (event.type === "customer.subscription.updated") {
+      const subscription = event.data.object as Stripe.Subscription;
+      if (subscription.status === "canceled" || subscription.status === "unpaid" || subscription.status === "past_due") {
+        await syncSubscriptionStatus(subscription);
+      }
     }
     return Response.json({ received: true });
   } catch {

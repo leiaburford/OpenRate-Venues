@@ -14,14 +14,20 @@ const figtree = Figtree({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "OpenRate Venues — Transparent Wedding & Event Venue Pricing",
-    template: "%s · OpenRate Venues",
-  },
-  description:
-    "Anonymous directory of wedding and private-event venues with starting prices, Saturday peak ranges, guest capacity, and BYO policies published up front.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteUrl } = await import("@/lib/site");
+  const base = await siteUrl();
+  return {
+    metadataBase: base ? new URL(base) : undefined,
+    alternates: base ? { canonical: "/" } : undefined,
+    title: {
+      default: "OpenRate Venues — Transparent Wedding & Event Venue Pricing",
+      template: "%s · OpenRate Venues",
+    },
+    description:
+      "Anonymous directory of wedding and private-event venues with starting prices, Saturday peak ranges, guest capacity, and BYO policies published up front.",
+  };
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
