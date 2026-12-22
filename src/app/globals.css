@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --ivory: #f6f1e8;
+  --alabaster: #fbf8f3;
+  --paper: #fffdf9;
+  --ink: #2b2824;
+  --ink-soft: #5c564e;
+  --sage: #6f7f68;
+  --sage-deep: #4f5d4a;
+  --champagne: #c4a574;
+  --champagne-deep: #9c7d4e;
+  --line: #e4d9c8;
+  --rose: #b98978;
+}
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-alabaster: var(--alabaster);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-sage: var(--sage);
+  --color-sage-deep: var(--sage-deep);
+  --color-champagne: var(--champagne);
+  --color-champagne-deep: var(--champagne-deep);
+  --color-line: var(--line);
+  --color-rose: var(--rose);
+  --font-sans: var(--font-figtree);
+  --font-serif: var(--font-fraunces);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(196, 165, 116, 0.16), transparent 55%),
+    radial-gradient(900px 400px at 100% 0%, rgba(111, 127, 104, 0.12), transparent 50%),
+    var(--alabaster);
+  color: var(--ink);
+  font-family: var(--font-figtree), "Segoe UI", sans-serif;
+}
+
+h1, h2, h3, .serif {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--champagne), transparent);
+}
