@@ -9,13 +9,14 @@ import { money } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [featured, venues, states, cities, costs] = await Promise.all([
+  const [featuredRows, venues, states, cities, costs] = await Promise.all([
     getFeaturedVenues(6),
     listVenues(),
     listStates(),
     listCities(),
     costBreakdown(),
   ]);
+  const featured = featuredRows.length ? featuredRows : venues.slice(0, 6);
 
   return (
     <div>
@@ -75,7 +76,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Featured venues</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">{featuredRows.length ? "Featured venues" : "Venues to compare"}</p>
             <h2 className="serif mt-2 text-4xl">Published rates, ready to compare</h2>
           </div>
           <Link href="/directory" className="text-sm underline decoration-champagne underline-offset-4">
@@ -93,7 +94,7 @@ export default async function HomePage() {
         <div className="rounded-3xl border border-line bg-paper p-6 sm:p-8">
           <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Directory snapshot</p>
           <h2 className="serif mt-2 text-3xl">
-            {venues.length} sample venues · {states.length} states · average start {money(costs.avgStarting)}
+            {venues.length} venues · {states.length} states · average start {money(costs.avgStarting)}
           </h2>
           <div className="mt-6 flex flex-wrap gap-2">
             {states.map((state) => (

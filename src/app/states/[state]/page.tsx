@@ -31,7 +31,7 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
       <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">State guide</p>
       <h1 className="serif mt-2 text-4xl sm:text-5xl">Wedding venues in {match.state}</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
-        Published starting prices and Saturday ranges for sample venues across {match.state}.
+        Published starting prices and Saturday ranges for venues across {match.state}.
       </p>
       <div className="mt-8">
         <CostBreakdown title={`${match.state} venue costs`} data={costs} />

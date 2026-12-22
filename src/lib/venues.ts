@@ -34,7 +34,9 @@ export async function listVenues(filters: DirectoryFilters = {}): Promise<Venue[
   }
   if (filters.guests && filters.guests > 0) {
     params.push(filters.guests);
-    clauses.push(`max_guests >= $${params.length} and min_guests <= $${params.length}`);
+    clauses.push(
+      `(max_guests is null or max_guests >= $${params.length}) and (min_guests is null or min_guests <= $${params.length})`,
+    );
   }
   if (filters.byo) {
     clauses.push(`(byo_alcohol = true or byo_catering = true)`);
@@ -42,7 +44,7 @@ export async function listVenues(filters: DirectoryFilters = {}): Promise<Venue[
 
   const where = clauses.length ? ` where ${clauses.join(" and ")}` : "";
   const rows = await sql<VenueRow>(
-    `${SELECT}${where} order by exclusive_city_sponsor desc, featured desc, starting_price asc`,
+    `${SELECT}${where} order by exclusive_city_sponsor desc, featured desc, starting_price asc nulls last`,
     params,
   );
   return rows.map(mapVenue);
@@ -94,15 +96,18 @@ export async function costBreakdown(filters: DirectoryFilters = {}): Promise<Cos
   if (venues.length === 0) {
     return { count: 0, avgStarting: 0, avgSaturday: 0, avgPeakMin: 0, avgPeakMax: 0, minStarting: 0, maxStarting: 0 };
   }
-  const sum = (pick: (v: Venue) => number) => venues.reduce((acc, v) => acc + pick(v), 0);
+  const values = (pick: (v: Venue) => number | null) =>
+    venues.map(pick).filter((value): value is number => value != null);
+  const avg = (items: number[]) => (items.length ? Math.round(items.reduce((acc, value) => acc + value, 0) / items.length) : 0);
+  const starting = values((v) => v.startingPrice);
   return {
     count: venues.length,
-    avgStarting: Math.round(sum((v) => v.startingPrice) / venues.length),
-    avgSaturday: Math.round(sum((v) => v.saturdayPrice) / venues.length),
-    avgPeakMin: Math.round(sum((v) => v.saturdayPeakMin) / venues.length),
-    avgPeakMax: Math.round(sum((v) => v.saturdayPeakMax) / venues.length),
-    minStarting: Math.min(...venues.map((v) => v.startingPrice)),
-    maxStarting: Math.max(...venues.map((v) => v.startingPrice)),
+    avgStarting: avg(starting),
+    avgSaturday: avg(values((v) => v.saturdayPrice)),
+    avgPeakMin: avg(values((v) => v.saturdayPeakMin)),
+    avgPeakMax: avg(values((v) => v.saturdayPeakMax)),
+    minStarting: starting.length ? Math.min(...starting) : 0,
+    maxStarting: starting.length ? Math.max(...starting) : 0,
   };
 }
 
@@ -133,27 +138,29 @@ export async function upsertVenueFromImport(input: {
   styleSlug: string;
   tagline: string;
   description: string;
-  startingPrice: number;
-  weekdayPrice: number;
-  fridayPrice: number;
-  saturdayPrice: number;
-  sundayPrice: number;
-  saturdayPeakMin: number;
-  saturdayPeakMax: number;
-  saturdayOffpeakMin: number;
-  saturdayOffpeakMax: number;
-  minGuests: number;
-  maxGuests: number;
-  includedHours: number;
-  byoAlcohol: boolean;
-  byoCatering: boolean;
-  indoor: boolean;
-  outdoor: boolean;
+  startingPrice: number | null;
+  weekdayPrice: number | null;
+  fridayPrice: number | null;
+  saturdayPrice: number | null;
+  sundayPrice: number | null;
+  saturdayPeakMin: number | null;
+  saturdayPeakMax: number | null;
+  saturdayOffpeakMin: number | null;
+  saturdayOffpeakMax: number | null;
+  minGuests: number | null;
+  maxGuests: number | null;
+  includedHours: number | null;
+  byoAlcohol: boolean | null;
+  byoCatering: boolean | null;
+  indoor: boolean | null;
+  outdoor: boolean | null;
   featured: boolean;
   exclusiveCitySponsor: boolean;
   amenities: string[];
-  contactEmail: string;
-  contactPhone: string;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  website: string | null;
+  pricingBasis: string | null;
 }): Promise<void> {
   await ensureReady();
   const id = `import-${input.slug}`;
@@ -163,13 +170,13 @@ export async function upsertVenueFromImport(input: {
       tagline, description, starting_price, weekday_price, friday_price, saturday_price, sunday_price,
       saturday_peak_min, saturday_peak_max, saturday_offpeak_min, saturday_offpeak_max,
       min_guests, max_guests, included_hours, byo_alcohol, byo_catering, indoor, outdoor,
-      featured, exclusive_city_sponsor, amenities, contact_email, contact_phone, website, is_sample
+      featured, exclusive_city_sponsor, amenities, contact_email, contact_phone, website, pricing_basis, is_sample
     ) values (
       $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
       $11,$12,$13,$14,$15,$16,$17,
       $18,$19,$20,$21,
       $22,$23,$24,$25,$26,$27,$28,
-      $29,$30,$31,$32,$33,null,false
+      $29,$30,$31,$32,$33,$34,$35,false
     )
     on conflict (slug) do update set
       name = excluded.name,
@@ -203,6 +210,8 @@ export async function upsertVenueFromImport(input: {
       amenities = excluded.amenities,
       contact_email = excluded.contact_email,
       contact_phone = excluded.contact_phone,
+      website = excluded.website,
+      pricing_basis = excluded.pricing_basis,
       updated_at = now()`,
     [
       id,
@@ -238,6 +247,8 @@ export async function upsertVenueFromImport(input: {
       JSON.stringify(input.amenities),
       input.contactEmail,
       input.contactPhone,
+      input.website,
+      input.pricingBasis,
     ],
   );
 }

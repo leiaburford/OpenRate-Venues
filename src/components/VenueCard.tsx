@@ -1,7 +1,18 @@
 import Link from "next/link";
-import { money } from "@/lib/format";
+import { guestLabel, money, rangeLabel } from "@/lib/format";
 import type { Venue } from "@/lib/types";
 import { VenueArt } from "./VenueArt";
+
+function byoLabel(venue: Venue): string {
+  if (venue.byoCatering == null && venue.byoAlcohol == null) return "Contact venue";
+  const parts = [
+    venue.byoCatering ? "Catering" : null,
+    venue.byoAlcohol ? "Bar" : null,
+  ].filter(Boolean);
+  if (parts.length) return parts.join(" · ");
+  if (venue.byoCatering === false || venue.byoAlcohol === false) return "In-house";
+  return "Contact venue";
+}
 
 export function VenueCard({ venue }: { venue: Venue }) {
   return (
@@ -10,7 +21,6 @@ export function VenueCard({ venue }: { venue: Venue }) {
         <VenueArt styleSlug={venue.styleSlug} name={venue.style} />
         <div className="space-y-3 p-5">
           <div className="flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.16em]">
-            {venue.isSample ? <span className="rounded-full bg-ivory px-2 py-1 text-ink-soft">Sample listing</span> : null}
             {venue.exclusiveCitySponsor ? (
               <span className="rounded-full bg-champagne/30 px-2 py-1 text-champagne-deep">City sponsor</span>
             ) : venue.featured ? (
@@ -31,27 +41,26 @@ export function VenueCard({ venue }: { venue: Venue }) {
             </div>
             <div>
               <dt className="text-ink-soft">Saturday peak</dt>
-              <dd className="font-medium">
-                {money(venue.saturdayPeakMin)}–{money(venue.saturdayPeakMax)}
-              </dd>
+              <dd className="font-medium">{rangeLabel(venue.saturdayPeakMin, venue.saturdayPeakMax)}</dd>
             </div>
             <div>
               <dt className="text-ink-soft">Guests</dt>
-              <dd className="font-medium">
-                {venue.minGuests}–{venue.maxGuests}
-              </dd>
+              <dd className="font-medium">{guestLabel(venue.minGuests, venue.maxGuests)}</dd>
             </div>
             <div>
               <dt className="text-ink-soft">BYO</dt>
-              <dd className="font-medium">
-                {venue.byoCatering || venue.byoAlcohol
-                  ? `${venue.byoCatering ? "Catering" : ""}${venue.byoCatering && venue.byoAlcohol ? " · " : ""}${venue.byoAlcohol ? "Bar" : ""}`
-                  : "In-house"}
-              </dd>
+              <dd className="font-medium">{byoLabel(venue)}</dd>
             </div>
           </dl>
         </div>
       </Link>
+      {venue.website ? (
+        <p className="px-5 pb-5 text-sm">
+          <a href={venue.website} target="_blank" rel="noopener noreferrer" className="underline decoration-champagne underline-offset-4">
+            Venue website
+          </a>
+        </p>
+      ) : null}
     </article>
   );
 }

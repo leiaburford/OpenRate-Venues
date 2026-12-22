@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { InquiryForm } from "@/components/InquiryForm";
 import { JsonLd } from "@/components/JsonLd";
 import { VenueArt } from "@/components/VenueArt";
-import { money } from "@/lib/format";
+import { guestLabel, money, rangeLabel } from "@/lib/format";
 import { getVenueBySlug } from "@/lib/venues";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,8 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
             addressRegion: venue.stateCode,
             addressCountry: "US",
           },
-          maximumAttendeeCapacity: venue.maxGuests,
+          ...(venue.maxGuests != null ? { maximumAttendeeCapacity: venue.maxGuests } : {}),
+          ...(venue.website ? { url: venue.website } : {}),
         }}
       />
       <div className="overflow-hidden rounded-[2rem] border border-line bg-paper">
@@ -34,7 +35,6 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
         <div className="grid gap-10 p-6 lg:grid-cols-[1.4fr_0.8fr] lg:p-10">
           <div>
             <div className="flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.16em]">
-              {venue.isSample ? <span className="rounded-full bg-ivory px-2 py-1">Sample listing</span> : null}
               {venue.exclusiveCitySponsor ? <span className="rounded-full bg-champagne/30 px-2 py-1">City sponsor</span> : null}
               {venue.featured ? <span className="rounded-full bg-sage/15 px-2 py-1">Featured</span> : null}
             </div>
@@ -43,6 +43,18 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
               {venue.city}, {venue.state} · {venue.style}
             </p>
             <p className="mt-5 max-w-2xl leading-7 text-ink-soft">{venue.description}</p>
+            {venue.website ? (
+              <p className="mt-3 text-sm">
+                <a href={venue.website} target="_blank" rel="noopener noreferrer" className="underline decoration-champagne underline-offset-4">
+                  Visit venue website
+                </a>
+              </p>
+            ) : null}
+            {venue.contactPhone || venue.contactEmail ? (
+              <p className="mt-2 text-sm text-ink-soft">
+                {[venue.contactPhone, venue.contactEmail].filter(Boolean).join(" · ")}
+              </p>
+            ) : null}
 
             <section className="mt-8">
               <h2 className="serif text-3xl">Transparent rate card</h2>
@@ -54,13 +66,14 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
                       ["Friday starting", money(venue.fridayPrice)],
                       ["Saturday starting", money(venue.saturdayPrice)],
                       ["Sunday starting", money(venue.sundayPrice)],
-                      ["Saturday peak range", `${money(venue.saturdayPeakMin)}–${money(venue.saturdayPeakMax)}`],
-                      ["Saturday off-peak range", `${money(venue.saturdayOffpeakMin)}–${money(venue.saturdayOffpeakMax)}`],
-                      ["Included hours", `${venue.includedHours} hours`],
-                      ["Guest capacity", `${venue.minGuests}–${venue.maxGuests}`],
-                      ["BYO catering", venue.byoCatering ? "Allowed" : "In-house or preferred only"],
-                      ["BYO alcohol", venue.byoAlcohol ? "Allowed with licensed service" : "In-house bar"],
-                      ["Indoor / outdoor", `${venue.indoor ? "Indoor" : "No indoor"} · ${venue.outdoor ? "Outdoor" : "No outdoor"}`],
+                      ["Saturday peak range", rangeLabel(venue.saturdayPeakMin, venue.saturdayPeakMax)],
+                      ["Saturday off-peak range", rangeLabel(venue.saturdayOffpeakMin, venue.saturdayOffpeakMax)],
+                      ["Included hours", venue.includedHours == null ? "Contact venue" : `${venue.includedHours} hours`],
+                      ["Guest capacity", guestLabel(venue.minGuests, venue.maxGuests)],
+                      ["BYO catering", venue.byoCatering == null ? "Contact venue" : venue.byoCatering ? "Allowed" : "In-house or preferred only"],
+                      ["BYO alcohol", venue.byoAlcohol == null ? "Contact venue" : venue.byoAlcohol ? "Allowed with licensed service" : "In-house bar"],
+                      ["Indoor / outdoor", venue.indoor == null && venue.outdoor == null ? "Contact venue" : `${venue.indoor ? "Indoor" : venue.indoor === false ? "No indoor" : "Contact venue"} · ${venue.outdoor ? "Outdoor" : venue.outdoor === false ? "No outdoor" : "Contact venue"}`],
+                      ...(venue.pricingBasis ? [["Pricing basis", venue.pricingBasis]] : []),
                     ].map(([label, value]) => (
                       <tr key={label} className="border-b border-line last:border-0">
                         <th className="bg-ivory px-4 py-3 font-medium">{label}</th>
@@ -72,16 +85,18 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
               </div>
             </section>
 
-            <section className="mt-8">
-              <h2 className="serif text-3xl">Included on site</h2>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {venue.amenities.map((item) => (
-                  <li key={item} className="rounded-full bg-ivory px-3 py-1 text-sm">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {venue.amenities.length ? (
+              <section className="mt-8">
+                <h2 className="serif text-3xl">Included on site</h2>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {venue.amenities.map((item) => (
+                    <li key={item} className="rounded-full bg-ivory px-3 py-1 text-sm">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
           </div>
           <div className="self-start">
             <InquiryForm venueSlug={venue.slug} venueName={venue.name} />

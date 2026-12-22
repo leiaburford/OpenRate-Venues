@@ -19,6 +19,8 @@ env -u DATABASE_URL npm run dev
 
 Admin sign-in uses the `OPENRATE_ADMIN_TOKEN` environment variable.
 
+Verified venue listings live in `data/verified-listings.csv`. On startup, leftover sample rows are removed and those verified listings are inserted if they are not already present.
+
 ## Optional billing
 
 Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` to switch `/for-venues` from preview checkout to Stripe Checkout. Until then, preview checkout saves the upgrade request and an admin can apply the tier from `/admin`.

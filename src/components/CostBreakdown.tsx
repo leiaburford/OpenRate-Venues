@@ -31,7 +31,7 @@ export function CostBreakdown({ title, data }: { title: string; data: Breakdown 
           </dd>
         </div>
       </dl>
-      <p className="mt-4 text-sm text-ink-soft">{data.count} published sample listings in this view.</p>
+      <p className="mt-4 text-sm text-ink-soft">{data.count} published listings in this view.</p>
     </section>
   );
 }

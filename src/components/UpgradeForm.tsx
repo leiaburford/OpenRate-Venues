@@ -35,7 +35,7 @@ export function UpgradeForm({ venues }: { venues: VenueOption[] }) {
     <form onSubmit={onSubmit} className="space-y-4 rounded-3xl border border-line bg-paper p-6">
       <h2 className="serif text-3xl">Claim & upgrade a listing</h2>
       <p className="text-sm leading-6 text-ink-soft">
-        Choose a sample venue, pick a recurring tier, and complete checkout. If Stripe keys are not configured,
+        Choose a venue, pick a recurring tier, and complete checkout. If Stripe keys are not configured,
         OpenRate Venues saves the upgrade request until billing is live or an admin applies the tier.
       </p>
       <label className="block text-sm">

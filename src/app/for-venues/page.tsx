@@ -23,7 +23,7 @@ export default async function ForVenuesPage({
       <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">For venues</p>
       <h1 className="serif mt-2 max-w-3xl text-4xl sm:text-5xl">Claim a listing. Keep the rate card public.</h1>
       <p className="mt-4 max-w-2xl leading-7 text-ink-soft">
-        OpenRate Venues is a faceless directory. Venues can claim a sample listing and upgrade visibility without
+        OpenRate Venues is a faceless directory. Venues can claim a listing and upgrade visibility without
         hiding prices behind a sales call.
       </p>
       {params.canceled ? <p className="mt-4 text-sm text-rose">Checkout was canceled. You can start again below.</p> : null}

@@ -42,7 +42,7 @@ export function InquiryForm({ venueSlug, venueName }: { venueSlug: string; venue
         <h3 className="serif mt-2 text-2xl">Date check requested for {venueName}</h3>
         <p className="mt-3 text-sm leading-6 text-ink-soft">
           Your tour request is saved. Confirmation id <span className="font-medium text-ink">{inquiryId}</span>.
-          A coordinator would follow up from this sample listing using the contact details you provided.
+          The inquiry is saved with the contact details you provided.
         </p>
       </div>
     );
