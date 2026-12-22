@@ -1,4 +1,6 @@
+import { assertSameOriginMutation } from "@/lib/auth";
 import { createInquiry } from "@/lib/inquiries";
+import { clientKey, tooManyRequests } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +11,11 @@ function clean(value: unknown, max: number): string {
 }
 
 export async function POST(request: Request) {
+  const blocked = assertSameOriginMutation(request);
+  if (blocked) return blocked;
+  if (await tooManyRequests(`inquiry:${clientKey(request)}`, 6, 10 * 60)) {
+    return Response.json({ error: "Too many inquiries. Please try again later." }, { status: 429 });
+  }
   try {
     const body = (await request.json()) as Record<string, unknown>;
     const venueSlug = clean(body.venueSlug, 80);

@@ -1,13 +1,20 @@
 import {
   adminCookieOptions,
+  assertSameOriginMutation,
   createAdminSession,
   expectedAdminToken,
   tokensMatch,
 } from "@/lib/auth";
+import { clientKey, tooManyRequests } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const blocked = assertSameOriginMutation(request);
+  if (blocked) return blocked;
+  if (await tooManyRequests(`admin-login:${clientKey(request)}`, 5, 15 * 60)) {
+    return Response.json({ error: "Too many sign-in attempts. Try again later." }, { status: 429 });
+  }
   const body = (await request.json()) as { token?: string };
   const expected = expectedAdminToken();
   if (!expected || !tokensMatch(String(body.token ?? ""), expected)) {

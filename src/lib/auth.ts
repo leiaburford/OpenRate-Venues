@@ -6,19 +6,8 @@ import { ensureReady } from "./ensure";
 const COOKIE = "orv_admin";
 const MAX_AGE_SEC = 60 * 60 * 12;
 
-function published(): boolean {
-  return (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
-}
-
-export function adminTokenConfigured(): boolean {
-  return (process.env.OPENRATE_ADMIN_TOKEN?.trim() ?? "") !== "" || !published();
-}
-
 export function expectedAdminToken(): string {
-  const fromEnv = process.env.OPENRATE_ADMIN_TOKEN?.trim() ?? "";
-  if (fromEnv !== "") return fromEnv;
-  if (!published()) return "openrate-local-admin";
-  return "";
+  return process.env.OPENRATE_ADMIN_TOKEN?.trim() ?? "";
 }
 
 export function tokensMatch(provided: string, expected: string): boolean {

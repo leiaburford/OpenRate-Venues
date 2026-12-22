@@ -17,7 +17,7 @@ npm install
 env -u DATABASE_URL npm run dev
 ```
 
-Local admin token (only when `OPENRATE_ADMIN_TOKEN` is unset and the app is not published): `openrate-local-admin`.
+Admin sign-in uses the `OPENRATE_ADMIN_TOKEN` environment variable.
 
 ## Optional billing
 

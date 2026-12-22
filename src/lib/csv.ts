@@ -112,7 +112,8 @@ export function toCsv(rows: Record<string, string | number | boolean | null>[]):
   if (rows.length === 0) return "";
   const headers = Object.keys(rows[0]);
   const escape = (value: string | number | boolean | null) => {
-    const text = value == null ? "" : String(value);
+    let text = value == null ? "" : String(value);
+    if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
     return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
   return [headers.join(","), ...rows.map((row) => headers.map((header) => escape(row[header])).join(","))].join("\n");
