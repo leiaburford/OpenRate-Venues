@@ -18,7 +18,7 @@ export default async function SandboxCheckoutPage({
 
   return (
     <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Sandbox checkout</p>
+      <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Preview checkout</p>
       <h1 className="serif mt-2 text-4xl">Preview billing</h1>
       <p className="mt-3 text-sm leading-6 text-ink-soft">
         Stripe keys are not configured, so this preview checkout saves the upgrade request without charging a card. The listing stays unchanged until billing is live or an admin applies the tier.
