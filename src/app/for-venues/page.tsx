@@ -28,7 +28,7 @@ export default async function ForVenuesPage({
       </p>
       {params.canceled ? <p className="mt-4 text-sm text-rose">Checkout was canceled. You can start again below.</p> : null}
       <p className="mt-3 text-sm text-ink-soft">
-        Billing mode: {stripe ? "Stripe Checkout is configured." : "Sandbox checkout is active until Stripe keys are set."}
+        Billing mode: {stripe ? "Stripe Checkout is configured." : "Preview checkout saves upgrade requests until Stripe keys are set."}
       </p>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-2">

@@ -3,7 +3,23 @@
 import { FormEvent, useState } from "react";
 import type { Inquiry, Venue } from "@/lib/types";
 
-export function AdminDashboard({ inquiries, venues }: { inquiries: Inquiry[]; venues: Venue[] }) {
+type UpgradeRequest = {
+  id: string;
+  venueSlug: string;
+  email: string;
+  tier: string;
+  status: string;
+};
+
+export function AdminDashboard({
+  inquiries,
+  venues,
+  upgrades,
+}: {
+  inquiries: Inquiry[];
+  venues: Venue[];
+  upgrades: UpgradeRequest[];
+}) {
   const [message, setMessage] = useState("");
 
   async function logout() {
@@ -24,6 +40,16 @@ export function AdminDashboard({ inquiries, venues }: { inquiries: Inquiry[]; ve
       }),
     });
     setMessage(response.ok ? `Updated ${slug}` : "Could not update venue.");
+    if (response.ok) window.location.reload();
+  }
+
+  async function applyUpgrade(sessionId: string) {
+    const response = await fetch("/api/admin/upgrades", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ sessionId }),
+    });
+    setMessage(response.ok ? "Upgrade applied." : "Could not apply upgrade.");
     if (response.ok) window.location.reload();
   }
 
@@ -90,6 +116,37 @@ export function AdminDashboard({ inquiries, venues }: { inquiries: Inquiry[]; ve
               )}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="serif text-3xl">Upgrade requests</h2>
+        <div className="mt-4 space-y-3">
+          {upgrades.length === 0 ? (
+            <p className="text-sm text-ink-soft">No preview upgrade requests yet.</p>
+          ) : (
+            upgrades.map((upgrade) => (
+              <div
+                key={upgrade.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-4 py-3"
+              >
+                <div>
+                  <p className="font-medium">{upgrade.venueSlug}</p>
+                  <p className="text-sm text-ink-soft">
+                    {upgrade.tier} · {upgrade.email} · {upgrade.status}
+                  </p>
+                </div>
+                {upgrade.status === "requested" ? (
+                  <button
+                    onClick={() => applyUpgrade(upgrade.id)}
+                    className="rounded-full bg-ink px-3 py-1 text-sm text-paper"
+                  >
+                    Apply tier
+                  </button>
+                ) : null}
+              </div>
+            ))
+          )}
         </div>
       </section>
 

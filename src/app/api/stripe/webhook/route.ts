@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { completeCheckout } from "@/lib/checkout";
+import { completeStripeSession } from "@/lib/checkout";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const event = stripe.webhooks.constructEvent(payload, signature, secret);
     if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
-      await completeCheckout(session.id);
+      await completeStripeSession(session.id);
     }
     return Response.json({ received: true });
   } catch {

@@ -90,15 +90,58 @@ export async function getCheckoutSession(id: string) {
 export async function completeCheckout(sessionId: string): Promise<void> {
   const session = await getCheckoutSession(sessionId);
   if (!session) throw new Error("Checkout session not found.");
+  if (session.mode !== "stripe") {
+    throw new Error("A paid checkout is required before a listing tier can change.");
+  }
   if (session.status === "complete") return;
   await sql(
     `update checkout_sessions set status = 'complete', completed_at = now() where id = $1`,
     [session.id],
   );
-  if (session.tier === "sponsor") {
-    await updateVenueFlags(session.venue_slug, { featured: true, exclusiveCitySponsor: true });
+  await applyTier(session.venue_slug, session.tier);
+}
+
+export async function recordSandboxRequest(sessionId: string): Promise<void> {
+  const session = await getCheckoutSession(sessionId);
+  if (!session || session.mode !== "sandbox") throw new Error("Sandbox session not found.");
+  if (session.status === "requested" || session.status === "applied") return;
+  await sql(
+    `update checkout_sessions set status = 'requested', completed_at = now() where id = $1`,
+    [session.id],
+  );
+}
+
+export async function listUpgradeRequests() {
+  await ensureReady();
+  return sql<{
+    id: string;
+    venue_slug: string;
+    email: string;
+    tier: string;
+    status: string;
+    created_at: string | Date;
+  }>(
+    `select id, venue_slug, email, tier, status, created_at
+     from checkout_sessions
+     where mode = 'sandbox' and status in ('requested', 'applied')
+     order by created_at desc`,
+  );
+}
+
+export async function applyUpgradeRequest(sessionId: string): Promise<void> {
+  const session = await getCheckoutSession(sessionId);
+  if (!session || session.mode !== "sandbox") throw new Error("Upgrade request not found.");
+  if (session.status === "applied") return;
+  if (session.status !== "requested") throw new Error("This upgrade request is not ready to apply.");
+  await applyTier(session.venue_slug, session.tier);
+  await sql(`update checkout_sessions set status = 'applied' where id = $1`, [session.id]);
+}
+
+async function applyTier(venueSlug: string, tier: string): Promise<void> {
+  if (tier === "sponsor") {
+    await updateVenueFlags(venueSlug, { featured: true, exclusiveCitySponsor: true });
   } else {
-    await updateVenueFlags(session.venue_slug, { featured: true });
+    await updateVenueFlags(venueSlug, { featured: true });
   }
 }
 

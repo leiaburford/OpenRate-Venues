@@ -1,4 +1,5 @@
 import { isAdminRequest } from "@/lib/auth";
+import { listUpgradeRequests } from "@/lib/checkout";
 import { listInquiries } from "@/lib/inquiries";
 import { listVenues } from "@/lib/venues";
 import { AdminLogin } from "@/components/AdminLogin";
@@ -14,6 +15,18 @@ export const metadata = {
 export default async function AdminPage() {
   const authed = await isAdminRequest();
   if (!authed) return <AdminLogin />;
-  const [inquiries, venues] = await Promise.all([listInquiries(), listVenues()]);
-  return <AdminDashboard inquiries={inquiries} venues={venues} />;
+  const [inquiries, venues, upgrades] = await Promise.all([listInquiries(), listVenues(), listUpgradeRequests()]);
+  return (
+    <AdminDashboard
+      inquiries={inquiries}
+      venues={venues}
+      upgrades={upgrades.map((upgrade) => ({
+        id: upgrade.id,
+        venueSlug: upgrade.venue_slug,
+        email: upgrade.email,
+        tier: upgrade.tier,
+        status: upgrade.status,
+      }))}
+    />
+  );
 }
