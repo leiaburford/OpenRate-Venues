@@ -23,7 +23,7 @@ export function Footer() {
         <div className="text-sm text-ink-soft">
           <p className="mb-3 text-xs uppercase tracking-[0.2em] text-ink">Notes</p>
           <p className="leading-6">
-            Rates are published from venue sources. Placeholder domain: openratevenues.com.
+            Rates are published from venue sources.
           </p>
           <p className="mt-4">
             <Link href="/admin" className="underline decoration-champagne underline-offset-4">

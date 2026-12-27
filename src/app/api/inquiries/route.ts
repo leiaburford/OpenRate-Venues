@@ -1,5 +1,6 @@
 import { assertSameOriginMutation } from "@/lib/auth";
 import { createInquiry } from "@/lib/inquiries";
+import { notifyLead } from "@/lib/lead-notify";
 import { clientKey, tooManyRequests } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
       eventType: clean(body.eventType, 40) || undefined,
       message: clean(body.message, 2000) || undefined,
     });
+    await notifyLead(inquiry);
     return Response.json({ id: inquiry.id, ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not save inquiry.";

@@ -5,6 +5,7 @@ import { VenueCard } from "@/components/VenueCard";
 import { STYLES } from "@/lib/types";
 import { costBreakdown, getFeaturedVenues, listCities, listStates, listVenues } from "@/lib/venues";
 import { money } from "@/lib/format";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export default async function HomePage() {
     costBreakdown(),
   ]);
   const featured = featuredRows.length ? featuredRows : venues.slice(0, 6);
+  const base = await siteUrl();
 
   return (
     <div>
@@ -25,7 +27,7 @@ export default async function HomePage() {
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "OpenRate Venues",
-          url: "https://openratevenues.com",
+          url: base || undefined,
           description: "Transparent-pricing wedding and event venue directory.",
         }}
       />

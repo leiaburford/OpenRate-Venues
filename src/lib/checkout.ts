@@ -54,6 +54,9 @@ export async function startCheckout(input: {
         },
       ],
       metadata: { venueSlug: venue.slug, tier: input.tier, localSessionId: id },
+      subscription_data: {
+        metadata: { venueSlug: venue.slug, tier: input.tier, localSessionId: id },
+      },
     });
     await sql(
       `insert into checkout_sessions (id, venue_id, venue_slug, email, tier, mode, status, stripe_session_id)
@@ -83,7 +86,11 @@ export async function getCheckoutSession(id: string) {
     mode: string;
     status: string;
     stripe_session_id: string | null;
-  }>("select * from checkout_sessions where id = $1 or stripe_session_id = $1 limit 1", [id]);
+    stripe_subscription_id: string | null;
+  }>(
+    "select * from checkout_sessions where id = $1 or stripe_session_id = $1 or stripe_subscription_id = $1 limit 1",
+    [id],
+  );
   return rows[0] ?? null;
 }
 
@@ -165,5 +172,34 @@ export async function completeStripeSession(stripeSessionId: string): Promise<vo
   ) {
     throw new Error("Stripe checkout does not match the saved upgrade.");
   }
+  const subscriptionId =
+    typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null;
+  if (subscriptionId) {
+    await sql("update checkout_sessions set stripe_subscription_id = $2 where id = $1", [local.id, subscriptionId]);
+  }
   await completeCheckout(stripeSessionId);
+}
+
+const DOWNGRADE_STATUSES = new Set(["canceled", "unpaid", "past_due"]);
+
+export async function syncSubscriptionStatus(subscription: Stripe.Subscription, force = false): Promise<void> {
+  await ensureReady();
+  const status = subscription.status;
+  if (!force && !DOWNGRADE_STATUSES.has(status)) return;
+
+  const local = await getCheckoutSession(subscription.id);
+  const venueSlug = subscription.metadata?.venueSlug?.trim() || local?.venue_slug || "";
+  if (!venueSlug) return;
+
+  if (local && local.venue_slug !== venueSlug) {
+    throw new Error("Stripe subscription does not match the saved upgrade.");
+  }
+
+  await sql(
+    `update venues set featured = false, exclusive_city_sponsor = false, updated_at = now() where slug = $1`,
+    [venueSlug],
+  );
+  if (local) {
+    await sql(`update checkout_sessions set status = 'canceled' where id = $1`, [local.id]);
+  }
 }
