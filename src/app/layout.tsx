@@ -26,6 +26,10 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description:
       "Anonymous directory of wedding and private-event venues with starting prices, Saturday peak ranges, guest capacity, and BYO policies published up front.",
+    applicationName: "OpenRate Venues",
+    appleWebApp: {
+      title: "OpenRate Venues",
+    },
   };
 }
 

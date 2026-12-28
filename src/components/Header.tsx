@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 
 const links = [
   { href: "/directory", label: "Directory" },
@@ -10,9 +11,12 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-alabaster/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <Link href="/" className="group">
-          <p className="serif text-xl tracking-tight text-ink sm:text-2xl">OpenRate Venues</p>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-ink-soft">Transparent pricing directory</p>
+        <Link href="/" className="group flex items-center gap-3">
+          <BrandMark className="h-10 w-10 shrink-0" />
+          <span className="block">
+            <span className="serif block text-xl tracking-tight text-ink sm:text-2xl">OpenRate Venues</span>
+            <span className="block text-[11px] uppercase tracking-[0.22em] text-ink-soft">Transparent pricing directory</span>
+          </span>
         </Link>
         <nav className="flex flex-wrap items-center gap-3 text-sm sm:gap-6">
           {links.map((link) => (
