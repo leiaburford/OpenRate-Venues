@@ -15,6 +15,7 @@ export function Footer() {
           <p className="mb-3 text-xs uppercase tracking-[0.2em] text-ink">Explore</p>
           <div className="flex flex-col gap-2">
             <Link href="/directory">Full directory</Link>
+            <Link href="/about">About</Link>
             <Link href="/styles/garden-vineyard">Garden & Vineyard</Link>
             <Link href="/styles/waterfront">Waterfront</Link>
             <Link href="/for-venues">Claim & upgrade</Link>

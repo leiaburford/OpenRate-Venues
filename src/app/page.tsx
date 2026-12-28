@@ -25,10 +25,30 @@ export default async function HomePage() {
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "OpenRate Venues",
-          url: base || undefined,
-          description: "Transparent-pricing wedding and event venue directory.",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": base ? `${base}/#organization` : "#organization",
+              name: "OpenRate Venues",
+              url: base || undefined,
+              description:
+                "Independent wedding-venue pricing directory with starting prices, Saturday ranges, guest capacity, and BYO policies published up front.",
+              logo: {
+                "@type": "ImageObject",
+                url: base ? `${base}/icon-512.png` : "/icon-512.png",
+                width: 512,
+                height: 512,
+              },
+            },
+            {
+              "@type": "WebSite",
+              "@id": base ? `${base}/#website` : "#website",
+              name: "OpenRate Venues",
+              url: base || undefined,
+              description: "Transparent-pricing wedding and event venue directory.",
+              publisher: { "@id": base ? `${base}/#organization` : "#organization" },
+            },
+          ],
         }}
       />
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-12 sm:px-6 sm:pt-16">
