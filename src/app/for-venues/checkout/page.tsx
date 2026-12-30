@@ -4,6 +4,13 @@ import { getVenueBySlug } from "@/lib/venues";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Preview checkout",
+  description: "Preview checkout for OpenRate Venues listing upgrades when Stripe keys are not configured.",
+  alternates: { canonical: "/for-venues/checkout" },
+  robots: { index: false, follow: false },
+};
+
 export default async function SandboxCheckoutPage({
   searchParams,
 }: {

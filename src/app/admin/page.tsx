@@ -9,7 +9,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Admin",
+  description: "Admin desk for OpenRate Venues listings, inquiries, and upgrades.",
   robots: { index: false, follow: false },
+  alternates: { canonical: "/admin" },
 };
 
 export default async function AdminPage() {

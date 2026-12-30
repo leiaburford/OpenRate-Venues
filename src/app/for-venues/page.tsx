@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "For venues",
   description: "Claim a listing and upgrade to Featured Venue or Exclusive City Sponsor.",
+  alternates: { canonical: "/for-venues" },
 };
 
 export default async function ForVenuesPage({

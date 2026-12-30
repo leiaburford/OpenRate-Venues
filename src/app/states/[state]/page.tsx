@@ -1,11 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CostBreakdown } from "@/components/CostBreakdown";
 import { JsonLd } from "@/components/JsonLd";
 import { VenueCard } from "@/components/VenueCard";
+import { mainCityName, stateMetadata } from "@/lib/seo";
 import { costBreakdown, listCities, listStates, listVenues } from "@/lib/venues";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ state: string }> }): Promise<Metadata> {
+  const { state } = await params;
+  const [states, cities] = await Promise.all([listStates(), listCities(state)]);
+  const match = states.find((item) => item.stateSlug === state);
+  if (!match) return {};
+  return stateMetadata(match.stateSlug, match.state, mainCityName(cities));
+}
 
 export default async function StatePage({ params }: { params: Promise<{ state: string }> }) {
   const { state } = await params;

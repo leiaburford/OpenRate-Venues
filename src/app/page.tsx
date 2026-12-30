@@ -9,6 +9,10 @@ import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
 export default async function HomePage() {
   const [featuredRows, venues, states, cities, costs] = await Promise.all([
     getFeaturedVenues(6),
