@@ -1,11 +1,20 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InquiryForm } from "@/components/InquiryForm";
 import { JsonLd } from "@/components/JsonLd";
 import { VenueArt } from "@/components/VenueArt";
 import { guestLabel, money, rangeLabel } from "@/lib/format";
+import { venueMetadata } from "@/lib/seo";
 import { getVenueBySlug } from "@/lib/venues";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const venue = await getVenueBySlug(slug);
+  if (!venue) return {};
+  return venueMetadata(venue);
+}
 
 export default async function VenuePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

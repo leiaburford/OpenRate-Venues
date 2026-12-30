@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "OpenRate Venues is an independent wedding-venue pricing directory. Starting prices, Saturday ranges, guest capacity, and BYO policies are published up front.",
+    "OpenRate Venues is an independent wedding-venue pricing directory with starting prices, Saturday ranges, guest capacity, and BYO policies.",
   alternates: { canonical: "/about" },
 };
 

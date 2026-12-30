@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Venue directory",
   description: "Filter wedding and event venues by state, city, style, budget, guest count, and BYO policy.",
+  alternates: { canonical: "/directory" },
 };
 
 export default async function DirectoryPage({

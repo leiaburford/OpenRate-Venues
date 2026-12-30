@@ -3,6 +3,13 @@ import { completeStripeSession, getCheckoutSession, stripeConfigured } from "@/l
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Upgrade complete",
+  description: "Confirmation page for an OpenRate Venues listing upgrade request.",
+  alternates: { canonical: "/for-venues/success" },
+  robots: { index: false, follow: false },
+};
+
 export default async function SuccessPage({
   searchParams,
 }: {

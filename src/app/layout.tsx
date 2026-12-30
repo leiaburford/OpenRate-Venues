@@ -19,7 +19,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const base = await siteUrl();
   return {
     metadataBase: base ? new URL(base) : undefined,
-    alternates: base ? { canonical: "/" } : undefined,
     title: {
       default: "OpenRate Venues — Transparent Wedding & Event Venue Pricing",
       template: "%s · OpenRate Venues",

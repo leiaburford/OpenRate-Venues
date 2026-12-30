@@ -1,11 +1,27 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CostBreakdown } from "@/components/CostBreakdown";
 import { JsonLd } from "@/components/JsonLd";
 import { VenueCard } from "@/components/VenueCard";
+import { mainCityName, styleMetadata } from "@/lib/seo";
 import { STYLES } from "@/lib/types";
 import { costBreakdown, listVenues } from "@/lib/venues";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ style: string }> }): Promise<Metadata> {
+  const { style } = await params;
+  const match = STYLES.find((item) => item.slug === style);
+  if (!match) return {};
+  const venues = await listVenues({ style });
+  const cityCounts = new Map<string, number>();
+  for (const venue of venues) cityCounts.set(venue.city, (cityCounts.get(venue.city) ?? 0) + 1);
+  return styleMetadata(
+    match.slug,
+    match.name,
+    mainCityName([...cityCounts.entries()].map(([city, count]) => ({ city, count }))),
+  );
+}
 
 export default async function StylePage({ params }: { params: Promise<{ style: string }> }) {
   const { style } = await params;
