@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContextLinks } from "@/components/ContextLinks";
 import { DirectoryFilters } from "@/components/DirectoryFilters";
 import { JsonLd } from "@/components/JsonLd";
 import { VenueCard } from "@/components/VenueCard";
@@ -64,6 +65,7 @@ export default async function HomePage() {
           OpenRate Venues publishes Saturday peak and off-peak ranges, guest capacity, and BYO catering or bar
           policies on every listing. No hidden pricing PDFs.
         </p>
+        <ContextLinks path="/" />
         <div className="mt-8">
           <DirectoryFilters
             states={states.map((state) => ({ value: state.stateSlug, label: `${state.state} (${state.count})` }))}

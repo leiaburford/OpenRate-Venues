@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ContextLinks } from "@/components/ContextLinks";
 import { CostBreakdown } from "@/components/CostBreakdown";
 import { JsonLd } from "@/components/JsonLd";
+import { RankingGuide } from "@/components/RankingGuide";
 import { VenueCard } from "@/components/VenueCard";
+import { rankingGuide } from "@/lib/ranking";
 import { mainCityName, styleMetadata } from "@/lib/seo";
 import { STYLES } from "@/lib/types";
 import { costBreakdown, listVenues } from "@/lib/venues";
@@ -39,10 +42,12 @@ export default async function StylePage({ params }: { params: Promise<{ style: s
         }}
       />
       <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Venue style</p>
-      <h1 className="serif mt-2 text-4xl sm:text-5xl">{match.name} venues</h1>
+      <h1 className="serif mt-2 text-4xl sm:text-5xl">{rankingGuide(`/styles/${style}`)?.h1 ?? `${match.name} venues`}</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
         Compare published starting prices and Saturday peak ranges for {match.name.toLowerCase()} listings.
       </p>
+      <ContextLinks path={`/styles/${style}`} />
+      <RankingGuide path={`/styles/${style}`} />
       <div className="mt-8">
         <CostBreakdown title={`${match.name} cost breakdown`} data={costs} />
       </div>
