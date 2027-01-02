@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ContextLinks } from "@/components/ContextLinks";
 import { InquiryForm } from "@/components/InquiryForm";
 import { JsonLd } from "@/components/JsonLd";
+import { RankingGuide } from "@/components/RankingGuide";
 import { VenueArt } from "@/components/VenueArt";
 import { guestLabel, money, rangeLabel } from "@/lib/format";
+import { rankingGuide } from "@/lib/ranking";
 import { venueMetadata } from "@/lib/seo";
 import { getVenueBySlug } from "@/lib/venues";
 
@@ -47,7 +50,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
               {venue.exclusiveCitySponsor ? <span className="rounded-full bg-champagne/30 px-2 py-1">City sponsor</span> : null}
               {venue.featured ? <span className="rounded-full bg-sage/15 px-2 py-1">Featured</span> : null}
             </div>
-            <h1 className="serif mt-4 text-4xl sm:text-5xl">{venue.name}</h1>
+            <h1 className="serif mt-4 text-4xl sm:text-5xl">{rankingGuide(`/venues/${venue.slug}`)?.h1 ?? venue.name}</h1>
             <p className="mt-2 text-ink-soft">
               {venue.city}, {venue.state} · {venue.style}
             </p>
@@ -106,6 +109,8 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
                 </ul>
               </section>
             ) : null}
+            <ContextLinks path={`/venues/${venue.slug}`} />
+            <RankingGuide path={`/venues/${venue.slug}`} />
           </div>
           <div className="self-start">
             <InquiryForm venueSlug={venue.slug} venueName={venue.name} />

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContextLinks } from "@/components/ContextLinks";
 import { CostBreakdown } from "@/components/CostBreakdown";
 import { JsonLd } from "@/components/JsonLd";
+import { RankingGuide } from "@/components/RankingGuide";
 import { VenueCard } from "@/components/VenueCard";
+import { rankingGuide } from "@/lib/ranking";
 import { mainCityName, stateMetadata } from "@/lib/seo";
 import { costBreakdown, listCities, listStates, listVenues } from "@/lib/venues";
 
@@ -39,10 +42,14 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
         }}
       />
       <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">State guide</p>
-      <h1 className="serif mt-2 text-4xl sm:text-5xl">Wedding venues in {match.state}</h1>
+      <h1 className="serif mt-2 text-4xl sm:text-5xl">
+        {rankingGuide(`/states/${state}`)?.h1 ?? `Wedding venues in ${match.state}`}
+      </h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
         Published starting prices and Saturday ranges for venues across {match.state}.
       </p>
+      <ContextLinks path={`/states/${state}`} />
+      <RankingGuide path={`/states/${state}`} />
       <div className="mt-8">
         <CostBreakdown title={`${match.state} venue costs`} data={costs} />
       </div>

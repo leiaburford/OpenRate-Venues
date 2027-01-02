@@ -14,9 +14,9 @@ const PAGE_META: Record<string, PageMeta> = {
       "Browse wedding venues in Texas with prices, including Austin and Dallas. Compare costs, guest capacity, and policies, then request availability online.",
   },
   "/styles/barn-estate": {
-    title: "Barn & Estate Wedding Venue Prices | OpenRate Venues",
+    title: "Barn Wedding Venue Prices by Location | OpenRate Venues",
     description:
-      "Compare barn and estate wedding venue prices across cities like Chicago and Austin, with guest capacity details. Explore listings and request availability.",
+      "Compare barn wedding venue prices and estate venue rates. See which rental, catering, and cleanup costs to check before requesting availability.",
   },
   "/states/illinois/chicago": {
     title: "Wedding Venue Cost in Chicago, IL | OpenRate Venues",
@@ -34,9 +34,9 @@ const PAGE_META: Record<string, PageMeta> = {
       "Explore Cool Springs House for event rentals in Brentwood, TN. See seasonal rental fees, venue policies, and details, then request availability online.",
   },
   "/states/arizona": {
-    title: "Venue Pricing in Arizona | OpenRate Venues",
+    title: "Cheap Wedding Venues in Arizona: Ways to Save",
     description:
-      "Compare venue pricing in Arizona for weddings and private events in Phoenix and beyond. See guest capacity and request availability from local venues.",
+      "Compare cheap wedding venues in Arizona and learn which fees affect the total cost. Review published venue prices and request availability online.",
   },
   "/states/arizona/phoenix": {
     title: "Venue Prices in Phoenix, AZ | OpenRate Venues",
@@ -59,14 +59,14 @@ const PAGE_META: Record<string, PageMeta> = {
       "Plan a Sunken Gardens wedding at this historic garden venue in St. Petersburg, FL. Compare wedding packages and guest capacity, then request availability.",
   },
   "/states/tennessee/brentwood": {
-    title: "Event Space in Brentwood, TN | OpenRate Venues",
+    title: "Event Space in Brentwood, TN | Prices & Capacity",
     description:
-      "Find event space in Brentwood, TN for weddings and private gatherings. Compare venue prices, guest capacity, and policies, then request availability.",
+      "Find event space in Brentwood, TN for wedding receptions and private events near Nashville. Compare prices, capacity, and policies and check dates.",
   },
   "/venues/tampa-greenhouses-at-fallen-oak-farms": {
-    title: "Tampa GreenHouses at Fallen Oak Farms | OpenRate Venues",
+    title: "Tampa GreenHouses at Fallen Oak Farms | Valrico, FL",
     description:
-      "Explore Tampa GreenHouses at Fallen Oak Farms, a greenhouse wedding venue near Tampa in Valrico, FL. Compare packages and request availability online.",
+      "Tampa GreenHouses at Fallen Oak Farms is a greenhouse wedding venue in Valrico, FL near Tampa. Review listed packages and request availability.",
   },
   "/venues/the-addison-grove-austin": {
     title: "The Addison Grove Austin Wedding Venue | OpenRate Venues",
@@ -84,14 +84,14 @@ const PAGE_META: Record<string, PageMeta> = {
       "Explore venues in Fredericksburg, TX for weddings and private events. Compare published prices, guest capacity, and policies, then request availability.",
   },
   "/states/colorado/brighton": {
-    title: "Event Venue in Brighton, CO | OpenRate Venues",
+    title: "Event Venue in Brighton, CO | Wedding & Event Prices",
     description:
-      "Looking for an event venue in Brighton, CO? Compare wedding and event venue prices, guest capacity, and policies. Request availability from local venues.",
+      "Find an event venue in Brighton, CO for weddings and private gatherings. Compare published prices and policies, then request availability online.",
   },
   "/states/georgia/savannah": {
-    title: "Venue Pricing in Savannah, GA | OpenRate Venues",
+    title: "Affordable Wedding Venues in Savannah, GA",
     description:
-      "Compare venue pricing in Savannah, GA for weddings and private events. Review starting rates, guest capacity, and policies, then request availability.",
+      "Compare affordable wedding venues in Savannah, GA and learn how to budget for a small wedding. Review published prices and request availability.",
   },
   "/venues/ravenswood-event-center-chicago": {
     title: "Ravenswood Event Center Wedding Cost, Chicago",
@@ -109,9 +109,9 @@ const PAGE_META: Record<string, PageMeta> = {
       "Explore Waltann Lane Events, a wedding venue in Phoenix, AZ for up to 134 guests. Review published rental prices and request availability online.",
   },
   "/venues/ashley-river-hall-charleston": {
-    title: "Ashley River Hall Wedding Venue, Charleston, SC",
+    title: "Ashley River Hall Wedding Venue, Charleston, SC Prices",
     description:
-      "Explore Ashley River Hall, a waterfront wedding venue in Charleston, SC with an indoor chapel and patio. Compare prices and request availability online.",
+      "Ashley River Hall wedding venue in Charleston, SC has an indoor chapel and patio. Review published rates, compare dates, and request availability.",
   },
   "/venues/chicago-theater-works": {
     title: "Chicago Theater Works Wedding Venue | OpenRate Venues",

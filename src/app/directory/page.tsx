@@ -1,3 +1,4 @@
+import { ContextLinks } from "@/components/ContextLinks";
 import { DirectoryFilters } from "@/components/DirectoryFilters";
 import { VenueCard } from "@/components/VenueCard";
 import { parseFilters } from "@/lib/filters";
@@ -31,6 +32,7 @@ export default async function DirectoryPage({
       <p className="mt-3 max-w-2xl text-ink-soft">
         Filter by state, city, style, starting budget, guest capacity, and BYO-friendly policies.
       </p>
+      <ContextLinks path="/directory" />
       <div className="mt-8">
         <DirectoryFilters
           states={states.map((state) => ({ value: state.stateSlug, label: state.state }))}
